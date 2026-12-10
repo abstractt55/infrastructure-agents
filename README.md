@@ -91,7 +91,7 @@ Errors:
 - **Atomic batches.** `add` validates every chunk before it mutates state, so a partially valid batch never lands.
 - **Fixed dimension.** The dimension is set by the constructor or by the first insert, then enforced. Mixing dimensions is treated as a configuration error rather than accepted silently.
 - **Deterministic results.** Ordering is score descending, then ID ascending, and does not depend on insertion order.
-- **Immutable chunks with scalar metadata.** `StoredChunk` copies its inputs, stores the embedding as a tuple of floats, and exposes metadata as a read-only mapping. Metadata values are limited to `str`, `int`, `float`, `bool`, and `None`, so every value survives a round trip through JSON or a SQL column. Lists and nested objects are rejected for now; they can be admitted when a persistent backend needs them.
+- **Immutable chunks with scalar metadata.** `StoredChunk` copies its inputs, stores the embedding as a tuple of floats, and exposes metadata as a read-only mapping. Metadata values are limited to `str`, `int`, `float`, `bool`, and `None`, so values map onto JSON and common SQL column types. Integers outside the signed 64-bit range are not portable to every SQL engine, so a persistent backend should validate them. Lists and nested objects are rejected for now; they can be admitted when a persistent backend needs them. Chunks are hashable, and equal chunks hash equally.
 - **Overflow-safe normalization.** Components are scaled by their largest magnitude before squaring, so vectors with components near `1e200` work.
 - **Not thread-safe.** The in-memory store wraps a plain dict. Guard it with a lock if it is shared across threads.
 

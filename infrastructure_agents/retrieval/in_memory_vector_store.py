@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import heapq
 import math
-from collections.abc import Iterable
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 
 from .stored_chunk import SearchResult, StoredChunk, validate_embedding
@@ -109,7 +109,7 @@ class InMemoryVectorStore(VectorStore):
         self._dimension = self._configured_dimension
 
 
-def _unit_vector(embedding: tuple[float, ...], label: str) -> tuple[float, ...]:
+def _unit_vector(embedding: Sequence[float], label: str) -> tuple[float, ...]:
     # Scale by the largest magnitude before squaring so very large components cannot overflow.
     largest = max(abs(value) for value in embedding)
     if largest == 0.0:

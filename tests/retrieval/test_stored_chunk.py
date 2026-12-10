@@ -69,3 +69,11 @@ def test_chunks_with_equal_contents_are_equal():
     second = StoredChunk(id="a", embedding=(1.0, 0.0), text="t", metadata={"k": 1})
 
     assert first == second
+
+
+def test_equal_chunks_hash_equally_and_deduplicate_in_sets():
+    first = StoredChunk(id="a", embedding=[1.0, 0.0], text="t", metadata={"k": 1})
+    second = StoredChunk(id="a", embedding=(1.0, 0.0), text="t", metadata={"k": 1})
+
+    assert hash(first) == hash(second)
+    assert len({first, second}) == 1

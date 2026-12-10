@@ -75,6 +75,9 @@ class StoredChunk:
         object.__setattr__(self, "embedding", validate_embedding(self.embedding))
         object.__setattr__(self, "metadata", freeze_metadata(self.metadata))
 
+    def __hash__(self) -> int:
+        return hash((self.id, self.embedding, self.text, frozenset(self.metadata.items())))
+
 
 @dataclass(frozen=True)
 class SearchResult:

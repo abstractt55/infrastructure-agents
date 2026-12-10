@@ -1,4 +1,5 @@
 import math
+import random
 
 import pytest
 
@@ -86,6 +87,40 @@ def test_cosine_ignores_magnitude_and_ties_break_by_id():
 
     assert ids(results) == ["a", "b"]
     assert [result.score for result in results] == pytest.approx([1.0, 1.0])
+
+
+def test_default_limit_returns_at_most_ten_results():
+    store = InMemoryVectorStore()
+    store.add(make_chunk(f"c{index:02d}", [1.0, float(index)]) for index in range(12))
+
+    assert len(store.search([1.0, 0.0])) == 10
+
+
+def test_scores_match_reference_cosine_for_seeded_random_vectors():
+    rng = random.Random(1234)
+    dimension = 32
+    vectors = {
+        f"v{index:03d}": [rng.uniform(-1, 1) * 10 ** rng.uniform(-6, 6) for _ in range(dimension)]
+        for index in range(200)
+    }
+    query = [rng.uniform(-1, 1) for _ in range(dimension)]
+    store = InMemoryVectorStore()
+    store.add(make_chunk(chunk_id, vector) for chunk_id, vector in vectors.items())
+
+    def reference_cosine(a, b):
+        dot = sum(x * y for x, y in zip(a, b))
+        return dot / (math.sqrt(sum(x * x for x in a)) * math.sqrt(sum(y * y for y in b)))
+
+    expected = sorted(
+        ((reference_cosine(query, vector), chunk_id) for chunk_id, vector in vectors.items()),
+        key=lambda pair: (-pair[0], pair[1]),
+    )[:10]
+    results = store.search(query, limit=10)
+
+    assert ids(results) == [chunk_id for _, chunk_id in expected]
+    assert [result.score for result in results] == pytest.approx(
+        [score for score, _ in expected], abs=1e-12
+    )
 
 
 def test_results_do_not_depend_on_insertion_order():
